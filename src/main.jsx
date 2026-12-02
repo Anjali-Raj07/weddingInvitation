@@ -5,7 +5,7 @@ import "./style.css";
 const MEMORY_PHOTOS = [
     {
         id: "one",
-        src: "/images/memories4.jpeg",
+        src: "/images/memories6.jpeg",
         alt: "A special memory together",
         caption: "THE LITTLE MOMENTS",
         pos: "center 25%",
@@ -26,19 +26,71 @@ const MEMORY_PHOTOS = [
     },
 ];
 
+const LOCATION_URL =
+    "https://www.google.com/maps/search/?api=1&query=11.2770149%2C76.0537728";
+
+
+/* BACKGROUND MUSIC */
+function BackgroundMusic() {
+    const audioRef = useRef(null);
+    const [playing, setPlaying] = useState(false);
+
+    const toggleMusic = async () => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        if (audio.paused) {
+            try {
+                audio.volume = 0.5;
+                await audio.play();
+            } catch (error) {
+                console.log("Unable to play music:", error);
+            }
+        } else {
+            audio.pause();
+        }
+    };
+
+    return (
+        <>
+            <audio
+                ref={audioRef}
+                src="/music/WhatsApp%20Audio%202026-12-02%20at%2011.31.19%20PM.mp4"
+                loop
+                preload="none"
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+            />
+
+            <button
+                type="button"
+                className={`floating-music ${playing ? "is-playing" : ""}`}
+                onClick={toggleMusic}
+                aria-label={playing ? "Pause music" : "Play music"}
+                title={playing ? "Pause music" : "Play music"}
+            >
+                {playing ? "♫" : "♪"}
+            </button>
+        </>
+    );
+}
+
+/* MEMORIES GALLERY */
+
 function MemoriesGallery() {
     const trackRef = useRef(null);
     const [visible, setVisible] = useState(false);
     const [active, setActive] = useState(0);
 
-    // One gentle reveal when the gallery scrolls into view
     useEffect(() => {
         const el = trackRef.current;
         if (!el) return;
+
         if (!("IntersectionObserver" in window)) {
             setVisible(true);
             return;
         }
+
         const observer = new IntersectionObserver(
             ([entry]) => {
                 if (entry.isIntersecting) {
@@ -48,31 +100,42 @@ function MemoriesGallery() {
             },
             { threshold: 0.12 }
         );
+
         observer.observe(el);
+
         return () => observer.disconnect();
     }, []);
 
-    // Mobile swipe: work out which photo is centred so the dots follow
     const handleScroll = () => {
         const el = trackRef.current;
         if (!el) return;
+
         const centre = el.scrollLeft + el.clientWidth / 2;
         let best = 0;
         let bestDist = Infinity;
+
         Array.from(el.children).forEach((child, i) => {
-            const dist = Math.abs(child.offsetLeft + child.offsetWidth / 2 - centre);
+            const dist = Math.abs(
+                child.offsetLeft + child.offsetWidth / 2 - centre
+            );
+
             if (dist < bestDist) {
                 bestDist = dist;
                 best = i;
             }
         });
+
         setActive(best);
     };
 
     const goTo = (i) => {
         const el = trackRef.current;
         if (!el || !el.children[i]) return;
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const reduce = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
         el.children[i].scrollIntoView({
             behavior: reduce ? "auto" : "smooth",
             inline: "center",
@@ -97,7 +160,11 @@ function MemoriesGallery() {
                 onScroll={handleScroll}
             >
                 {MEMORY_PHOTOS.map((photo, i) => (
-                    <figure key={photo.id} className="mem-photo" style={{ "--i": i }}>
+                    <figure
+                        key={photo.id}
+                        className="mem-photo"
+                        style={{ "--i": i }}
+                    >
                         <div className="mem-frame">
                             <img
                                 src={photo.src}
@@ -107,12 +174,12 @@ function MemoriesGallery() {
                                 style={{ objectPosition: photo.pos }}
                             />
                         </div>
+
                         <figcaption>{photo.caption}</figcaption>
                     </figure>
                 ))}
             </div>
 
-            {/* Dots: shown on mobile only */}
             <div className="mem-dots">
                 {MEMORY_PHOTOS.map((photo, i) => (
                     <button
@@ -133,164 +200,175 @@ function MemoriesGallery() {
     );
 }
 
-const EVENT = {
-    title: "Anitta & Amal – Betrothal Function",
-    description:
-        "With the blessing of our families. Time and venue details will be shared soon.",
-    start: "20270109",
-    end: "20270110", // all-day events end on the following day
-};
 
-const GOOGLE_CALENDAR_URL =
-    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-    `&text=${encodeURIComponent(EVENT.title)}` +
-    `&dates=${EVENT.start}/${EVENT.end}` +
-    `&details=${encodeURIComponent(EVENT.description)}`;
-
-const escapeIcs = (text) =>
-    text
-        .replace(/\\/g, "\\\\")
-        .replace(/;/g, "\\;")
-        .replace(/,/g, "\\,")
-        .replace(/\n/g, "\\n");
-
-// Downloads a .ics file that opens in Apple, Google, Outlook and other calendars
-function downloadCalendarFile() {
-    const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-    const lines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Anitta and Amal//Invitation//EN",
-        "CALSCALE:GREGORIAN",
-        "METHOD:PUBLISH",
-        "BEGIN:VEVENT",
-        `UID:anitta-amal-${EVENT.start}@invitation`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART;VALUE=DATE:${EVENT.start}`,
-        `DTEND;VALUE=DATE:${EVENT.end}`,
-        `SUMMARY:${escapeIcs(EVENT.title)}`,
-        `DESCRIPTION:${escapeIcs(EVENT.description)}`,
-        "END:VEVENT",
-        "END:VCALENDAR",
-    ];
-    const blob = new Blob([lines.join("\r\n")], {
-        type: "text/calendar;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "anitta-amal-celebration.ics";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+/* MAIN WEDDING WEBSITE */
 
 function App() {
     return (
         <main>
+
+            <BackgroundMusic />
+
+            {/* HERO SECTION */}
+
             <section className="hero" id="home">
                 <div className="hero-image" aria-hidden="true" />
+
                 <nav className="nav">
-                    <a className="monogram" href="#home">A <span>&</span> A</a>
+                    <a className="monogram" href="#home">
+                        A <span>&</span> A
+                    </a>
+
                     <div className="nav-links">
                         <a href="#details">THE CELEBRATION</a>
-                        <a href="#story">A NOTE</a>
                         <a href="#memories">OUR MEMORIES</a>
-                        <a href="#rsvp">RSVP</a>
+                        <a href="#rsvp">LOCATION</a>
                     </div>
                 </nav>
 
                 <div className="hero-content">
-                    <p className="eyebrow">WITH THE BLESSING OF OUR FAMILIES</p>
-                    <h1>Anitta <em>&</em> Amal</h1>
-                    <div className="fine-line"><span>✦</span></div>
-                    <p className="hero-subtitle">
-                        A day to celebrate love, faith<br />and the beginning of forever.
+                    <p className="eyebrow">
+                        WITH THE BLESSING OF OUR FAMILIES
                     </p>
-                    <a className="outline-link" href="#details">JOIN US</a>
+
+                    <h1>Anitta <em>&</em> Amal</h1>
+
+                    <div className="fine-line">
+                        <span>✦</span>
+                    </div>
+
+                    <p className="hero-subtitle">
+                        A day to celebrate love, faith<br />
+                        and the beginning of forever.
+                    </p>
+
+                    <a className="outline-link" href="#details">
+                        JOIN US
+                    </a>
                 </div>
-                <div className="vertical-note">A BEAUTIFUL BEGINNING · 09 JANUARY 2027</div>
-                <a className="scroll-cue" href="#details">SCROLL TO EXPLORE <span>↓</span></a>
+
+                <div className="vertical-note">
+                    A BEAUTIFUL BEGINNING · 09 JANUARY 2027
+                </div>
+
             </section>
 
-            <section className="intro section-pad" id="story">
-                <p className="eyebrow">A LITTLE NOTE FROM US</p>
-                <h2>Some moments are<br /><em>meant to be shared.</em></h2>
-                <div className="ornament">❧</div>
-                <p className="intro-copy">
-                    With grateful hearts and the love of our families, we invite you
-                    to be part of a very special day as we begin this beautiful new chapter.
-                    Your presence will make our celebration all the more meaningful.
-                </p>
-                <p className="signature">Anitta &amp; Amal</p>
-            </section>
+            {/* CELEBRATION DETAILS */}
 
             <section className="details section-pad" id="details">
                 <div className="details-inner">
-                    <p className="eyebrow">PLEASE SAVE THE DATE</p>
+                    <p className="eyebrow">SAVE THE DATE</p>
+
                     <h2>The <em>Celebration</em></h2>
-                    <div className="date-block">
-                        <span className="date-day">SATURDAY</span>
-                        <div className="date-main">
-                            <span>09</span>
-                            <div><b>JANUARY</b><small>2027</small></div>
+
+
+                    <div className="date-block date-horizontal">
+
+                        <div className="date-item date-number">
+                            <span className="date-label">THE DATE</span>
+                            <span className="date-value">09</span>
+                            <span className="date-subtitle">SATURDAY</span>
                         </div>
-                        <span className="date-time">TIME TO BE ANNOUNCED</span>
+
+                        <div className="date-item date-month">
+                            <span className="date-label">THE MONTH</span>
+                            <span className="month-value">JANUARY</span>
+                            <span className="year-value">2027</span>
+                        </div>
+
+                        <div className="date-item date-time">
+                            <span className="date-label">THE TIME</span>
+                            <span className="time-value">11:30</span>
+                            <span className="time-period">IN THE MORNING</span>
+                        </div>
+
                     </div>
+
+
                     <div className="detail-rule" />
+
                     <div className="event-grid">
                         <div>
                             <span className="eyebrow">THE CEREMONY</span>
                             <h3>Betrothal Function</h3>
-                            <p>Inside the church</p>
+                            <p>The ceremony will be held in the church, followed by a reception at the Parish Hall.</p>
                         </div>
+
                         <div>
                             <span className="eyebrow">THE LOCATION</span>
-                            <h3>Our Church</h3>
-                            <p>Church name &amp; address to be added</p>
+                            <h3>St.Thomas Forane Church Thottumukkam</h3>
+
+                            <p>
+                                <a
+                                    className="map-link"
+                                    href={LOCATION_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Open in Google Maps
+                                </a>
+                            </p>
                         </div>
                     </div>
-                    <p className="small-note">Further details will be shared soon.</p>
                 </div>
             </section>
 
-            {/* OUR MEMORIES (id changed to "memories" so the nav link works) */}
-            <section className="memories" id="memories">
 
-                {/* Matted triptych gallery */}
+            {/* OUR MEMORIES */}
+
+            <section className="memories" id="memories">
                 <MemoriesGallery />
             </section>
 
+
+            {/* ROMANTIC QUOTE */}
+
             <section className="quote-section">
                 <div className="quote-mark">“</div>
-                <blockquote>Love is patient, love is kind.</blockquote>
+                <blockquote>
+                    Love is patient, love is kind.
+                </blockquote>
                 <p>1 CORINTHIANS 13:4</p>
             </section>
 
+
+            {/* RSVP */}
+
             <section className="rsvp section-pad" id="rsvp">
                 <p className="eyebrow">WE WOULD LOVE TO SEE YOU</p>
-                <h2>Be part of our<br /><em>special day.</em></h2>
+
+                <h2>
+                    Be part of our<br />
+                    <em>special day.</em>
+                </h2>
+
                 <p className="rsvp-copy">
                     Your presence is the most precious gift.<br />
                     We look forward to celebrating with you.
                 </p>
-                <button
-                    type="button"
+
+                <a
                     className="outline-link dark"
-                    onClick={downloadCalendarFile}
+                    href={LOCATION_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                 >
-                    ADD TO CALENDAR
-                </button>
+                    GET DIRECTIONS
+                </a>
+
                 <p className="small-note">
-                    Saved as an all-day event — we’ll share the time soon.<br />
-                    <a href={GOOGLE_CALENDAR_URL} target="_blank" rel="noopener noreferrer">
-                        Or add to Google Calendar
-                    </a>
+                    Tap to open the venue in Google Maps.
                 </p>
-                <p className="footer-names">ANITTA <span>&</span> AMAL</p>
-                <p className="footer-date">09 · 01 · 2027</p>
+
+                <p className="footer-names">
+                    ANITTA <span>&</span> AMAL
+                </p>
+
+                <p className="footer-date">
+                    09 · 01 · 2027
+                </p>
             </section>
+
         </main>
     );
 }

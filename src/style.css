@@ -276,3 +276,164 @@ button.outline-link { background: transparent; font-family: inherit; font-weight
     font-size: 7px;
   }
 }
+
+.floating-music {
+    position: fixed;
+    right: 22px;
+    bottom: 24px;
+    z-index: 9999;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid #b99a7c;
+    background: #f8f4ee;
+    color: #94745d;
+    font-size: 23px;
+    cursor: pointer;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.10);
+}
+
+.floating-music.is-playing {
+    animation: musicPulse 2s infinite;
+}
+
+@keyframes musicPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(185,154,124,0.3);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(185,154,124,0);
+    }
+}
+
+
+/* =================================
+   CELEBRATION DATE - HORIZONTAL
+================================= */
+
+.date-block.date-horizontal {
+    width: min(760px, 100%);
+    margin: 65px auto 55px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    padding: 30px 0;
+    border-top: 1px solid rgba(185, 154, 124, 0.65);
+    border-bottom: 1px solid rgba(185, 154, 124, 0.65);
+}
+
+.date-horizontal .date-item {
+    min-width: 0;
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 15px;
+}
+
+.date-horizontal .date-item + .date-item {
+    border-left: 1px solid rgba(185, 154, 124, 0.55);
+}
+
+.date-horizontal .date-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #777d70;
+    margin-bottom: 17px;
+}
+
+.date-horizontal .date-value {
+    font-family: inherit;
+    font-size: clamp(64px, 8vw, 88px);
+    line-height: 0.95;
+    font-weight: 400;
+    color: #909987;
+}
+
+.date-horizontal .date-subtitle {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #777d70;
+    margin-top: 12px;
+}
+
+.date-horizontal .month-value {
+    font-family: inherit;
+    font-size: clamp(19px, 2.5vw, 25px);
+    letter-spacing: 3px;
+    color: #303831;
+    margin-bottom: 10px;
+}
+
+.date-horizontal .year-value {
+    font-family: inherit;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: #909987;
+}
+
+.date-horizontal .time-value {
+    font-family: inherit;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 400;
+    color: #909987;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.date-horizontal .time-period {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: #777d70;
+    margin-top: 12px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+    .date-block.date-horizontal {
+        margin: 45px auto 40px;
+        padding: 22px 0;
+    }
+
+    .date-horizontal .date-item {
+        min-height: 105px;
+        padding: 8px 5px;
+    }
+
+    .date-horizontal .date-label {
+        font-size: 8px;
+        letter-spacing: 1.5px;
+        margin-bottom: 13px;
+    }
+
+    .date-horizontal .date-value {
+        font-size: 55px;
+    }
+
+    .date-horizontal .date-subtitle {
+        font-size: 8px;
+        letter-spacing: 1.5px;
+    }
+
+    .date-horizontal .month-value {
+        font-size: 16px;
+        letter-spacing: 1.5px;
+    }
+
+    .date-horizontal .year-value {
+        font-size: 16px;
+    }
+
+    .date-horizontal .time-value {
+        font-size: 25px;
+    }
+
+    .date-horizontal .time-period {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+}
+
