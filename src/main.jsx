@@ -32,8 +32,10 @@ const LOCATION_URL =
 
 /* BACKGROUND MUSIC */
 
+
 function BackgroundMusic() {
     const audioRef = useRef(null);
+    const userPausedRef = useRef(false);
     const [playing, setPlaying] = useState(false);
 
     useEffect(() => {
@@ -41,37 +43,37 @@ function BackgroundMusic() {
         if (!audio) return;
 
         audio.volume = 0.5;
+        audio.load();
 
-        const startMusic = async () => {
-            try {
-                await audio.play();
-            } catch (error) {
-                console.log("Autoplay blocked. Waiting for interaction.");
-            }
+        const startMusic = () => {
+            if (userPausedRef.current || !audio.paused) return;
+
+            audio.play().catch((error) => {
+                console.log("Music could not start:", error);
+            });
         };
 
         // Try autoplay when the website opens
         startMusic();
 
-        // Retry when the visitor first interacts with the page
-        const enableMusic = () => {
-            if (audio.paused) {
-                startMusic();
-            }
-
-            document.removeEventListener("click", enableMusic);
-            document.removeEventListener("touchstart", enableMusic);
-            document.removeEventListener("keydown", enableMusic);
+        // Start music on the visitor's first interaction
+        const handleFirstInteraction = (event) => {
+            if (event.target.closest?.(".floating-music")) return;
+            startMusic();
         };
 
-        document.addEventListener("click", enableMusic);
-        document.addEventListener("touchstart", enableMusic);
-        document.addEventListener("keydown", enableMusic);
+        document.addEventListener(
+            "pointerdown",
+            handleFirstInteraction,
+            true
+        );
 
         return () => {
-            document.removeEventListener("click", enableMusic);
-            document.removeEventListener("touchstart", enableMusic);
-            document.removeEventListener("keydown", enableMusic);
+            document.removeEventListener(
+                "pointerdown",
+                handleFirstInteraction,
+                true
+            );
         };
     }, []);
 
@@ -80,12 +82,15 @@ function BackgroundMusic() {
         if (!audio) return;
 
         if (audio.paused) {
+            userPausedRef.current = false;
+
             try {
                 await audio.play();
             } catch (error) {
-                console.log(error);
+                console.log("Music could not play:", error);
             }
         } else {
+            userPausedRef.current = true;
             audio.pause();
         }
     };
@@ -113,6 +118,7 @@ function BackgroundMusic() {
         </>
     );
 }
+
 
 
 /* MEMORIES GALLERY */
