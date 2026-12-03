@@ -31,9 +31,49 @@ const LOCATION_URL =
 
 
 /* BACKGROUND MUSIC */
+
 function BackgroundMusic() {
     const audioRef = useRef(null);
     const [playing, setPlaying] = useState(false);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        audio.volume = 0.5;
+
+        const startMusic = async () => {
+            try {
+                await audio.play();
+            } catch (error) {
+                console.log("Autoplay blocked. Waiting for interaction.");
+            }
+        };
+
+        // Try autoplay when the website opens
+        startMusic();
+
+        // Retry when the visitor first interacts with the page
+        const enableMusic = () => {
+            if (audio.paused) {
+                startMusic();
+            }
+
+            document.removeEventListener("click", enableMusic);
+            document.removeEventListener("touchstart", enableMusic);
+            document.removeEventListener("keydown", enableMusic);
+        };
+
+        document.addEventListener("click", enableMusic);
+        document.addEventListener("touchstart", enableMusic);
+        document.addEventListener("keydown", enableMusic);
+
+        return () => {
+            document.removeEventListener("click", enableMusic);
+            document.removeEventListener("touchstart", enableMusic);
+            document.removeEventListener("keydown", enableMusic);
+        };
+    }, []);
 
     const toggleMusic = async () => {
         const audio = audioRef.current;
@@ -41,10 +81,9 @@ function BackgroundMusic() {
 
         if (audio.paused) {
             try {
-                audio.volume = 0.5;
                 await audio.play();
             } catch (error) {
-                console.log("Unable to play music:", error);
+                console.log(error);
             }
         } else {
             audio.pause();
@@ -57,7 +96,7 @@ function BackgroundMusic() {
                 ref={audioRef}
                 src="/music/WhatsApp%20Audio%202026-12-02%20at%2011.31.19%20PM.mp4"
                 loop
-                preload="none"
+                preload="auto"
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
             />
@@ -74,6 +113,7 @@ function BackgroundMusic() {
         </>
     );
 }
+
 
 /* MEMORIES GALLERY */
 
